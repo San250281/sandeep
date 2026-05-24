@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Arena - Gaming Platform Strategist Dashboard</title>
+  <!-- Google Fonts Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      --bg-dark: #090616;
+      --glass-bg: rgba(22, 17, 45, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --accent-purple: #8B5CF6;
+      --accent-neon: #a855f7;
+      --accent-cyan: #06B6D4;
+      --accent-green: #10B981;
+      --accent-red: #EF4444;
+      --accent-amber: #F59E0B;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 80%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .brand-name {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Container & Layout */
+    .dashboard-container {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: rgba(13, 9, 29, 0.9);
+      border-right: 1px solid var(--glass-border);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 3rem;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+    }
+
+    .brand-logo i {
+      font-size: 1.2rem;
+      color: white;
+    }
+
+    .brand-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #fff, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.05));
+      border-left: 3px solid var(--accent-purple);
+      color: white;
+    }
+
+    .sidebar-footer {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Main Panel Content */
+    .main-content {
+      padding: 2rem 2.5rem;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .page-title h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.2rem;
+    }
+
+    .status-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--accent-green);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .status-pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.7; }
+    }
+
+    /* Metrics Grid & Glassmorphism Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card-glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-glass:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    .card-glass::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.4), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .card-glass:hover::after {
+      transform: translateX(100%);
+    }
+
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.8rem;
+    }
+
+    .metric-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .metric-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-trend {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .trend-up { color: var(--accent-green); }
+    .trend-down { color: var(--accent-red); }
+
+    /* Visual Analytics Section */
+    .analytics-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .chart-card {
+      height: 380px;
+    }
+
+    /* Content Pages (Tabs) */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Tables styles for Glassmorphism */
+    .table-container {
+      margin-top: 1.5rem;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 1rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    td {
+      padding: 1.1rem 1rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    /* Form Elements & Inputs */
+    .input-group {
+      position: relative;
+      margin-bottom: 1rem;
+      width: 300px;
+    }
+
+    .input-search {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem 0.6rem 2.5rem;
+      color: white;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-search:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-approve {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-approve:hover {
+      background: var(--accent-green);
+      color: white;
+    }
+
+    .btn-reject {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-reject:hover {
+      background: var(--accent-red);
+      color: white;
+    }
+
+    /* Select Dropdown */
+    .status-select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: white;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Custom badges */
+    .badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+    .badge-approved { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+    .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+    
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+    .badge-flagged { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+    .badge-suspended { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+    .badge-severity-high { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-severity-medium { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+    .badge-severity-low { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-logo">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <span class="brand-name">Reward Arena</span>
+        </div>
+        
+        <nav>
+          <ul class="nav-list">
+            <li class="nav-item active" onclick="switchTab('overview', this)">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Dashboard Overview</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('users', this)">
+              <i class="fa-solid fa-user-group"></i>
+              <span>User Base</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('withdrawals', this)">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Withdrawals Approval</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('fraud', this)">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Fraud Monitoring</span>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>Admin Arena v1.0</p>
+        <p style="opacity: 0.5;">Secure Gaming Economy</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header Bar -->
+      <div class="header-bar">
+        <div class="page-title">
+          <h1 id="page-header-title">Dashboard Overview</h1>
+          <p id="page-header-subtitle">Real-time gaming performance & metrics analytics.</p>
+        </div>
+        <div class="status-badge">
+          <div class="status-pulse"></div>
+          <span>Platform Live Monitoring</span>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------- -->
+      <!-- OVERVIEW TAB -->
+      <!-- ------------------------------------------------------------- -->
+      <div id="overview" class="tab-content active">
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="card-glass">
+            <div class="metric-header">
+              <span>Active Players (24h)</span>
+              <div class="metric-icon" style="background: rgba(139, 92, 246, 0.1); color: var(--accent-purple);">
+                <i class="fa-solid fa-users"></i>
+              </div>
+            </div>
+            <div class="metric-value" id="val-active-users">245</div>
+            <div class="metric-trend trend-up">
+              <i class="fa-solid fa-arrow-up"></i> +14.2% since yesterday
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <div class="metric-header">
+              <span>Total Ad Revenue (USD)</span>
+              <div class="metric-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--accent-cyan);">
+                <i class="fa-solid fa-dollar-sign"></i>
+              </div>
+            </div>
+            <div class="metric-value" id="val-ad-revenue">$420.50</div>
+            <div class="metric-trend trend-up">
+              <i class="fa-solid fa-arrow-up"></i> +28.5% eCPM growth
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <div class="metric-header">
+              <span>User Payouts (INR)</span>
+              <div class="metric-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-green);">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+            </div>
+            <div class="metric-value" id="val-total-payouts">₹17,450.00</div>
+            <div class="metric-trend trend-down">
+              <i class="fa-solid fa-arrow-down"></i> 41.5% margin safe
+            </div>
+          </div>
+
+          <div class="card-glass">
+            <div class="metric-header">
+              <span>Fraud Incidents Flagged</span>
+              <div class="metric-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--accent-red);">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+            </div>
+            <div class="metric-value" id="val-fraud-alerts">14</div>
+            <div class="metric-trend trend-down" style="color: var(--accent-amber);">
+              <i class="fa-solid fa-shield"></i> High severity: 2
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Grid -->
+        <div class="analytics-section">
+          <div class="card-glass chart-card">
+            <h3 style="margin-bottom: 1rem;">Ad Revenue vs User Payouts (24h Trend)</h3>
+            <div style="height: calc(100% - 40px); position: relative;">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card-glass chart-card">
+            <h3 style="margin-bottom: 1rem;">Ad Performance Distribution</h3>
+            <div style="height: calc(100% - 40px); position: relative; display: flex; justify-content: center;">
+              <canvas id="adNetworkChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------- -->
+      <!-- USERS TAB -->
+      <!-- ------------------------------------------------------------- -->
+      <div id="users" class="tab-content">
+        <div class="card-glass">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>Registered Players List</h3>
+            <div class="input-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="user-search" class="input-search" placeholder="Search by Phone Number..." onkeyup="searchUsers()">
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phone Number</th>
+                  <th>Device Fingerprint</th>
+                  <th>Status</th>
+                  <th>Joined Date</th>
+                  <th>Coins Balance</th>
+                  <th>Account Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- User rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------- -->
+      <!-- WITHDRAWALS TAB -->
+      <!-- ------------------------------------------------------------- -->
+      <div id="withdrawals" class="tab-content">
+        <div class="card-glass">
+          <h3 style="margin-bottom: 1.5rem;">Pending Payout Review (Manual Verification Process)</h3>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>User Phone</th>
+                  <th>UPI / Paytm VPA ID</th>
+                  <th>Amount (INR)</th>
+                  <th>Coins Redeemed</th>
+                  <th>Timestamp</th>
+                  <th>Status</th>
+                  <th>Review Decision</th>
+                </tr>
+              </thead>
+              <tbody id="withdrawals-table-body">
+                <!-- Payout rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------- -->
+      <!-- FRAUD TAB -->
+      <!-- ------------------------------------------------------------- -->
+      <div id="fraud" class="tab-content">
+        <div class="card-glass">
+          <h3 style="margin-bottom: 1.5rem;">Security Alerts & Anti-Abuse Tracking Log</h3>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User Phone</th>
+                  <th>Trigger Type</th>
+                  <th>Telemetry / Evidence details</th>
+                  <th>Severity</th>
+                </tr>
+              </thead>
+              <tbody id="fraud-table-body">
+                <!-- Fraud rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // DATA LAYER & MOCK SIMULATION
+    // -------------------------------------------------------------
+    const API_BASE = "/api/v1";
+
+    let mockUsers = [
+      { id: "u1", phone_number: "+919999912345", device_fingerprint: "Xiaomi_RedmiNote10_a2bf4", status: "active", created_at: "2026-05-23T14:20:00Z", wallet_balance: 14500 },
+      { id: "u2", phone_number: "+919999923456", device_fingerprint: "Samsung_S22_bf87e", status: "active", created_at: "2026-05-23T16:45:00Z", wallet_balance: 3200 },
+      { id: "u3", phone_number: "+919999934567", device_fingerprint: "OnePlus_9R_99a8b", status: "flagged", created_at: "2026-05-24T08:12:00Z", wallet_balance: 24500 },
+      { id: "u4", phone_number: "+919999945678", device_fingerprint: "Emulator_Pixel5_c2d0f", status: "suspended", created_at: "2026-05-24T09:30:00Z", wallet_balance: 99500 }
+    ];
+
+    let mockWithdrawals = [
+      { id: "w-091a", user_phone: "+919999912345", upi_id: "paytm999@paytm", amount_in_rupees: 145.00, coins_redeemed: 14500, created_at: "2026-05-24T10:15:00Z", status: "pending" },
+      { id: "w-88bc", user_phone: "+919999923456", upi_id: "sandeep@oksbi", amount_in_rupees: 32.00, coins_redeemed: 3200, created_at: "2026-05-24T11:40:00Z", status: "pending" },
+      { id: "w-54ed", user_phone: "+919999934567", upi_id: "botfarms@ybl", amount_in_rupees: 245.00, coins_redeemed: 24500, created_at: "2026-05-24T12:05:00Z", status: "pending" }
+    ];
+
+    let mockFraudLogs = [
+      { created_at: "2026-05-24T09:30:00Z", user_phone: "+919999945678", alert_type: "EMULATOR_DETECTED", evidence: { device: "Emulator_Pixel5_c2d0f" }, severity: "high" },
+      { created_at: "2026-05-24T12:05:00Z", user_phone: "+919999934567", alert_type: "VELOCITY_LIMIT_EXCEEDED", evidence: { spin_delta_ms: 350 }, severity: "high" },
+      { created_at: "2026-05-24T14:10:00Z", user_phone: "+919999912345", alert_type: "VPN_IP_ACCESSED", evidence: { ip: "185.220.101.4", country: "Sweden" }, severity: "medium" }
+    ];
+
+    let revenueChartInst, adNetworkChartInst;
+
+    // Initialize Page
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchAnalytics();
+      renderUsers(mockUsers);
+      renderWithdrawals(mockWithdrawals);
+      renderFraudLogs(mockFraudLogs);
+      initCharts();
+    });
+
+    // -------------------------------------------------------------
+    // CONTROLLER & RENDER LOGIC
+    // -------------------------------------------------------------
+
+    function switchTab(tabId, el) {
+      // Manage tabs visibility
+      document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      
+      // Manage nav list active styles
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+      el.classList.add("active");
+
+      // Update titles
+      const headers = {
+        'overview': ['Dashboard Overview', 'Real-time gaming performance & metrics analytics.'],
+        'users': ['User Database Management', 'Review player account statuses, wallets, and configurations.'],
+        'withdrawals': ['Manual Payout Validation', 'Authorize Paytm/UPI cash transfers securely.'],
+        'fraud': ['AI Sentinel Fraud logs', 'Live analytics identifying bots, VPN overrides, and speeds exploits.']
+      };
+      document.getElementById("page-header-title").innerText = headers[tabId][0];
+      document.getElementById("page-header-subtitle").innerText = headers[tabId][1];
+
+      // Fetch live data if backend connected
+      if (tabId === 'overview') fetchAnalytics();
+      if (tabId === 'users') fetchUsers();
+      if (tabId === 'withdrawals') fetchWithdrawals();
+      if (tabId === 'fraud') fetchFraudLogs();
+    }
+
+    // Connect APIs
+    async function fetchAnalytics() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/overview`);
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("val-active-users").innerText = data.active_users_24h;
+          document.getElementById("val-ad-revenue").innerText = `$${data.total_revenue_usd.toFixed(2)}`;
+          document.getElementById("val-total-payouts").innerText = `₹${data.total_payout_inr.toFixed(2)}`;
+          document.getElementById("val-fraud-alerts").innerText = data.fraud_alerts_count;
+        }
+      } catch (e) {
+        console.warn("Backend not running. Using simulated statistics.");
+      }
+    }
+
+    async function fetchUsers() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/users`);
+        if (res.ok) {
+          const data = await res.json();
+          renderUsers(data);
+        }
+      } catch (e) {
+        renderUsers(mockUsers);
+      }
+    }
+
+    function renderUsers(users) {
+      const container = document.getElementById("users-table-body");
+      container.innerHTML = "";
+      users.forEach(u => {
+        container.innerHTML += `
+          <tr>
+            <td><strong>${u.phone_number}</strong></td>
+            <td><code>${u.device_fingerprint}</code></td>
+            <td><span class="badge badge-${u.status}">${u.status.toUpperCase()}</span></td>
+            <td>${new Date(u.created_at).toLocaleDateString()}</td>
+            <td><i class="fa-solid fa-coins" style="color:var(--accent-amber);"></i> ${u.wallet_balance.toLocaleString()}</td>
+            <td>
+              <select class="status-select" onchange="updateUserStatus('${u.id}', this.value)">
+                <option value="active" ${u.status === 'active' ? 'selected' : ''}>Active</option>
+                <option value="flagged" ${u.status === 'flagged' ? 'selected' : ''}>Flagged</option>
+                <option value="suspended" ${u.status === 'suspended' ? 'selected' : ''}>Suspend</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function updateUserStatus(userId, status) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/users/${userId}/status?u_status=${status}`, { method: "POST" });
+        if (res.ok) {
+          alert(`Status updated successfully.`);
+          fetchUsers();
+        }
+      } catch (e) {
+        // Fallback update in mock array
+        const user = mockUsers.find(u => u.id === userId);
+        if (user) {
+          user.status = status;
+          alert(`[Mock] User status changed to ${status}`);
+          renderUsers(mockUsers);
+        }
+      }
+    }
+
+    function searchUsers() {
+      const query = document.getElementById("user-search").value.toLowerCase();
+      const filtered = mockUsers.filter(u => u.phone_number.includes(query));
+      renderUsers(filtered);
+    }
+
+    async function fetchWithdrawals() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/withdrawals`);
+        if (res.ok) {
+          const data = await res.json();
+          renderWithdrawals(data);
+        }
+      } catch (e) {
+        renderWithdrawals(mockWithdrawals);
+      }
+    }
+
+    function renderWithdrawals(withdrawals) {
+      const container = document.getElementById("withdrawals-table-body");
+      container.innerHTML = "";
+      
+      const filtered = withdrawals.filter(w => w.status === 'pending');
+      
+      if (filtered.length === 0) {
+        container.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No pending withdrawals under queue.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(w => {
+        container.innerHTML += `
+          <tr>
+            <td><code>${w.id.substring(0, 8)}</code></td>
+            <td><strong>${w.user_phone || "+919999912345"}</strong></td>
+            <td><code>${w.upi_id}</code></td>
+            <td>₹${w.amount_in_rupees.toFixed(2)}</td>
+            <td>${w.coins_redeemed.toLocaleString()}</td>
+            <td>${new Date(w.created_at).toLocaleTimeString()}</td>
+            <td><span class="badge badge-${w.status}">${w.status.toUpperCase()}</span></td>
+            <td>
+              <button class="btn btn-approve" onclick="processWithdrawal('${w.id}', 'approved')">
+                <i class="fa-solid fa-check"></i> Approve
+              </button>
+              <button class="btn btn-reject" onclick="processWithdrawal('${w.id}', 'rejected')">
+                <i class="fa-solid fa-xmark"></i> Reject
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function processWithdrawal(id, decision) {
+      try {
+        const res = await fetch(`${API_BASE}/admin/withdrawals/${id}/process`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: decision, rejection_reason: decision === 'rejected' ? 'Suspicious wallet activity.' : null })
+        });
+        if (res.ok) {
+          alert(`Withdrawal request ${decision}`);
+          fetchWithdrawals();
+        }
+      } catch (e) {
+        // Fallback update in mock array
+        const request = mockWithdrawals.find(w => w.id === id);
+        if (request) {
+          request.status = decision;
+          alert(`[Mock] Withdrawal ${id} marked as ${decision}`);
+          renderWithdrawals(mockWithdrawals);
+        }
+      }
+    }
+
+    async function fetchFraudLogs() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/fraud/logs`);
+        if (res.ok) {
+          const data = await res.json();
+          renderFraudLogs(data);
+        }
+      } catch (e) {
+        renderFraudLogs(mockFraudLogs);
+      }
+    }
+
+    function renderFraudLogs(logs) {
+      const container = document.getElementById("fraud-table-body");
+      container.innerHTML = "";
+      logs.forEach(l => {
+        container.innerHTML += `
+          <tr>
+            <td>${new Date(l.created_at).toLocaleString()}</td>
+            <td><strong>${l.user_phone}</strong></td>
+            <td><span class="badge badge-rejected">${l.alert_type}</span></td>
+            <td><code>${JSON.stringify(l.evidence)}</code></td>
+            <td><span class="badge badge-severity-${l.severity}">${l.severity.toUpperCase()}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // Chart.js Graph Initialization
+    function initCharts() {
+      // Line Chart - Revenue Comparison
+      const revCtx = document.getElementById('revenueChart').getContext('2d');
+      revenueChartInst = new Chart(revCtx, {
+        type: 'line',
+        data: {
+          labels: ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+          datasets: [
+            {
+              label: 'Ad Revenue (INR Equiv)',
+              data: [1500, 2200, 1900, 3100, 4200, 3900, 4800],
+              borderColor: '#8B5CF6',
+              backgroundColor: 'rgba(139, 92, 246, 0.1)',
+              fill: true,
+              tension: 0.4
+            },
+            {
+              label: 'User Payouts (INR)',
+              data: [600, 900, 850, 1200, 1800, 1500, 2100],
+              borderColor: '#06B6D4',
+              backgroundColor: 'rgba(6, 182, 212, 0.1)',
+              fill: true,
+              tension: 0.4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#F3F4F6' } }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF' } },
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF' } }
+          }
+        }
+      });
+
+      // Doughnut Chart - Ad Networks
+      const adCtx = document.getElementById('adNetworkChart').getContext('2d');
+      adNetworkChartInst = new Chart(adCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['AppLovin MAX', 'Google AdMob', 'Unity Ads'],
+          datasets: [{
+            data: [55, 30, 15],
+            backgroundColor: ['#8B5CF6', '#06B6D4', '#F59E0B'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#F3F4F6' } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

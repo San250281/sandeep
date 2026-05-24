@@ -1,0 +1,42 @@
+name: reward_gaming_frontend
+description: A scalable AI-powered Reward Gaming mobile app built with Flutter.
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI and Navigation
+  cupertino_icons: ^1.0.5
+  google_fonts: ^6.1.0
+  flutter_spinkit: ^5.2.0
+
+  # State Management & DI
+  provider: ^6.0.5
+  get_it: ^7.6.0
+
+  # Network & Caching
+  http: ^1.1.0
+  flutter_secure_storage: ^9.0.0
+
+  # Monitization & Services
+  applovin_max: ^3.0.0
+  firebase_core: ^2.15.0
+  firebase_auth: ^4.7.0
+  firebase_analytics: ^10.4.0
+  firebase_crashlytics: ^3.3.3
+
+  # Anti-Fraud & Jailbreak
+  flutter_jailbreak_detection: ^1.2.0
+  device_info_plus: ^9.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.1
+
+flutter:
+  uses-material-design: true
